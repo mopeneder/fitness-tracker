@@ -145,14 +145,7 @@
   }
   .panel h2 .count{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); font-weight: 400; }
 
-  .form-grid{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
   .field{ display: flex; flex-direction: column; gap: 5px; }
-  .field.full{ grid-column: 1 / -1; }
   .field label{ font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   input, textarea{
     background: var(--bg);
@@ -183,6 +176,14 @@
   .submit-btn:hover{ filter: brightness(1.08); }
   .submit-btn:active{ filter: brightness(0.95); }
 
+  .link-btn{
+    background: none; border: none; color: var(--gold); cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px; padding: 0;
+  }
+  .link-btn:hover{ text-decoration: underline; }
+  .link-btn.danger{ color: var(--pending); }
+
   /* Chips */
   .chip-row{ display: flex; flex-wrap: wrap; gap: 8px; }
   .chip{
@@ -196,32 +197,11 @@
     font-family: 'IBM Plex Sans', sans-serif;
   }
   .chip:hover{ border-color: var(--gold); color: var(--gold); }
+  .chip.static{ cursor: default; font-family: 'IBM Plex Mono', monospace; }
+  .chip.static:hover{ border-color: var(--panel-line); color: var(--text-on-panel); }
   .chip-empty{ color: var(--muted); font-size: 13px; }
 
-  /* Ledger table */
-  .ledger{ width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
-  .ledger thead th{
-    text-align: left;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    padding: 0 8px 8px;
-    border-bottom: 1px solid var(--panel-line);
-  }
-  .ledger td{ padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
-  .ledger tr:last-child td{ border-bottom: none; }
-  .ledger .num{ text-align: right; font-variant-numeric: tabular-nums; }
-  .ledger .exercise-cell{ font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; }
-  .ledger .note-cell{ color: var(--muted); font-family: 'IBM Plex Sans', sans-serif; }
-  .ledger .del{
-    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px;
-  }
-  .ledger .del:hover{ color: var(--pending); }
-  .empty-row td{ text-align: center; color: var(--muted); padding: 24px 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; }
-
-  .sync-dot{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .sync-dot{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .sync-dot.ok{ background: var(--good); }
   .sync-dot.pending{ background: var(--pending); }
 
@@ -246,6 +226,74 @@
   .retry-btn:hover{ background: var(--good-soft); }
   .retry-btn:disabled{ opacity: 0.5; cursor: default; }
 
+  .del{
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px;
+  }
+  .del:hover{ color: var(--pending); }
+
+  /* Home: template picker */
+  .template-card-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .template-card{
+    background: var(--bg); border: 1px solid var(--panel-line); padding: 16px;
+    text-align: left; cursor: pointer; border-radius: var(--radius);
+    font-family: inherit; color: var(--text-on-panel);
+  }
+  .template-card:hover{ border-color: var(--gold); }
+  .template-card .name{ font-family: 'Fraunces', serif; font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+  .template-card .count{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+
+  /* Templates editor */
+  .template-panel-header{ display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .template-name-input{
+    font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; flex: 1;
+    background: transparent; border: none; border-bottom: 1px solid var(--panel-line);
+    padding: 4px 2px; border-radius: 0;
+  }
+  .exercise-row{ display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .exercise-row:last-of-type{ border-bottom: none; }
+  .exercise-row .name{ flex: 1; font-size: 13.5px; }
+  .reorder-btn{
+    background: none; border: 1px solid var(--panel-line); color: var(--muted);
+    width: 26px; height: 26px; cursor: pointer; border-radius: var(--radius); font-size: 11px; line-height: 1;
+  }
+  .reorder-btn:hover:not(:disabled){ border-color: var(--gold); color: var(--gold); }
+  .reorder-btn:disabled{ opacity: 0.3; cursor: default; }
+  .add-exercise-row{ display: flex; gap: 8px; margin-top: 10px; }
+  .add-exercise-row input{ flex: 1; }
+  .add-btn{
+    background: var(--gold); border: none; color: #201a0f; font-weight: 600; font-size: 18px;
+    width: 42px; border-radius: var(--radius); cursor: pointer;
+  }
+  .add-btn:hover{ filter: brightness(1.08); }
+
+  /* Workout view */
+  .workout-header{ display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .workout-header h2{ border: none; margin: 0; padding: 0; }
+  .exercise-card{ background: var(--panel); border: 1px solid var(--panel-line); padding: 18px; margin-bottom: 16px; }
+  .exercise-card-header{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .exercise-card-header .name{ font-family: 'Fraunces', serif; font-weight: 600; font-size: 17px; }
+  .exercise-card-header .set-badge{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); }
+  .ref-row{ margin-bottom: 12px; }
+  .ref-label{ font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  .ref-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .today-mini{ margin-bottom: 14px; }
+  .today-set-row{ display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .today-set-row:last-child{ border-bottom: none; }
+  .today-set-row .note{ color: var(--muted); font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; }
+  .today-set-row .del{ margin-left: auto; }
+  .stepper-row{ display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .stepper-row .field{ flex: 1; min-width: 130px; }
+  .stepper{ display: flex; align-items: center; }
+  .stepper-btn{
+    width: 38px; height: 38px; flex-shrink: 0; background: var(--bg); border: 1px solid var(--panel-line);
+    color: var(--text-on-panel); font-size: 18px; cursor: pointer;
+  }
+  .stepper-btn:first-child{ border-radius: var(--radius) 0 0 var(--radius); }
+  .stepper-btn:last-child{ border-radius: 0 var(--radius) var(--radius) 0; }
+  .stepper-btn:hover{ border-color: var(--gold); color: var(--gold); }
+  .stepper input{ text-align: center; border-radius: 0; border-left: none; border-right: none; height: 38px; padding: 0; }
+  .note-input{ margin-bottom: 12px; }
+
   footer{ text-align: center; color: var(--muted); font-size: 11px; margin-top: 20px; }
 </style>
 </head>
@@ -267,63 +315,54 @@
     <div class="kpi pending"><div class="label">Ausstehend</div><div class="value zero" id="kpiPending">0</div></div>
   </div>
 
-  <div class="main-grid">
-    <div>
-      <div class="panel">
-        <h2>Neuer Satz</h2>
-        <form id="setForm" autocomplete="off">
-          <div class="form-grid">
-            <div class="field full">
-              <label for="fExercise">Übung</label>
-              <input type="text" id="fExercise" list="exerciseList" placeholder="z.B. Kniebeuge" required>
-              <datalist id="exerciseList"></datalist>
-            </div>
-            <div class="field">
-              <label for="fSet">Satz-Nr.</label>
-              <input type="number" id="fSet" min="1" step="1" inputmode="numeric">
-            </div>
-            <div class="field">
-              <label for="fReps">Wiederholungen</label>
-              <input type="number" id="fReps" min="1" step="1" inputmode="numeric" required>
-            </div>
-            <div class="field">
-              <label for="fWeight">Gewicht (kg)</label>
-              <input type="number" id="fWeight" min="0" step="0.5" inputmode="decimal" placeholder="0.0">
-            </div>
-            <div class="field">
-              <label for="fNote">Notiz (optional)</label>
-              <input type="text" id="fNote" placeholder="z.B. sauber, RIR 2">
-            </div>
+  <!-- HOME -->
+  <section id="viewHome">
+    <div class="main-grid">
+      <div>
+        <div class="panel">
+          <h2>Training starten</h2>
+          <div class="template-card-grid" id="templateCards"></div>
+          <div style="margin-top:14px;">
+            <button type="button" class="link-btn" id="manageTemplatesBtn">Vorlagen verwalten →</button>
           </div>
-          <button type="submit" class="submit-btn">Satz speichern</button>
-        </form>
+        </div>
       </div>
-
-      <div class="panel">
-        <h2>Heutige Sätze <span class="count" id="todayCount"></span></h2>
-        <table class="ledger">
-          <thead>
-            <tr><th></th><th>Übung</th><th>Satz</th><th style="text-align:right;">Wdh.</th><th style="text-align:right;">kg</th><th>Notiz</th><th></th></tr>
-          </thead>
-          <tbody id="todayBody"></tbody>
-        </table>
+      <div>
+        <div class="panel">
+          <h2>Synchronisierung</h2>
+          <div class="sync-panel-row"><span class="k">Verbindung</span><span class="v" id="syncConn">—</span></div>
+          <div class="sync-panel-row"><span class="k">Offen zum Senden</span><span class="v" id="syncPending">0</span></div>
+          <button type="button" class="retry-btn" id="retryBtn">Jetzt senden</button>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div>
-      <div class="panel">
-        <h2>Zuletzt genutzt</h2>
-        <div class="chip-row" id="recentChips"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Synchronisierung</h2>
-        <div class="sync-panel-row"><span class="k">Verbindung</span><span class="v" id="syncConn">—</span></div>
-        <div class="sync-panel-row"><span class="k">Offen zum Senden</span><span class="v" id="syncPending">0</span></div>
-        <button type="button" class="retry-btn" id="retryBtn">Jetzt senden</button>
-      </div>
+  <!-- TEMPLATES EDITOR -->
+  <section id="viewTemplates" hidden>
+    <div style="margin-bottom:16px;">
+      <button type="button" class="link-btn" id="backFromTemplatesBtn">← Zurück</button>
     </div>
-  </div>
+    <div class="panel">
+      <h2>Neue Vorlage</h2>
+      <div class="field">
+        <label for="fNewTemplateName">Name</label>
+        <input type="text" id="fNewTemplateName" placeholder="z.B. Push">
+      </div>
+      <button type="button" class="submit-btn" id="addTemplateBtn">Anlegen</button>
+    </div>
+    <div id="templatesEditorList"></div>
+    <datalist id="allExercisesList"></datalist>
+  </section>
+
+  <!-- WORKOUT -->
+  <section id="viewWorkout" hidden>
+    <div class="panel workout-header">
+      <h2 id="workoutTitle">—</h2>
+      <button type="button" class="link-btn" id="changeWorkoutBtn">Anderes Training wählen</button>
+    </div>
+    <div id="exerciseCards"></div>
+  </section>
 
   <footer>Sätze werden lokal auf diesem Gerät gespeichert und im Hintergrund an dein Google Sheet gesendet.</footer>
 </div>
@@ -334,24 +373,23 @@
   const ENDPOINT = window.APPS_SCRIPT_ENDPOINT || '';
   if(!ENDPOINT) console.error('APPS_SCRIPT_ENDPOINT ist nicht gesetzt — config.js fehlt oder ist leer.');
   const STORAGE_PREFIX = 'trainingslog.';
-  const MAX_RECENT = 20;
 
   let setsLog = [];
-  let recentExercises = [];
+  let templates = [];
+  let activeSession = null;
+  let currentView = 'home';
   let flushing = false;
 
-  const fExercise = document.getElementById('fExercise');
-  const fSet = document.getElementById('fSet');
-  const fReps = document.getElementById('fReps');
-  const fWeight = document.getElementById('fWeight');
-  const fNote = document.getElementById('fNote');
-  const setForm = document.getElementById('setForm');
-  const exerciseList = document.getElementById('exerciseList');
-  const todayBody = document.getElementById('todayBody');
-  const recentChips = document.getElementById('recentChips');
   const statusBadge = document.getElementById('statusBadge');
   const statusText = document.getElementById('statusText');
   const dateLabel = document.getElementById('dateLabel');
+  const viewHome = document.getElementById('viewHome');
+  const viewTemplates = document.getElementById('viewTemplates');
+  const viewWorkout = document.getElementById('viewWorkout');
+  const templateCards = document.getElementById('templateCards');
+  const templatesEditorList = document.getElementById('templatesEditorList');
+  const exerciseCards = document.getElementById('exerciseCards');
+  const workoutTitle = document.getElementById('workoutTitle');
 
   function pad2(n){ return String(n).padStart(2, '0'); }
   function todayStr(){
@@ -360,6 +398,12 @@
   }
   function timeStr(d){ return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
   function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function fmtNum(n){
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
 
   function loadData(){
     try{
@@ -367,9 +411,13 @@
       setsLog = raw ? JSON.parse(raw) : [];
     }catch(e){ setsLog = []; }
     try{
-      const raw = localStorage.getItem(STORAGE_PREFIX + 'recentExercises');
-      recentExercises = raw ? JSON.parse(raw) : [];
-    }catch(e){ recentExercises = []; }
+      const raw = localStorage.getItem(STORAGE_PREFIX + 'templates');
+      templates = raw ? JSON.parse(raw) : [];
+    }catch(e){ templates = []; }
+    try{
+      const raw = localStorage.getItem(STORAGE_PREFIX + 'activeSession');
+      activeSession = raw ? JSON.parse(raw) : null;
+    }catch(e){ activeSession = null; }
   }
 
   function saveData(){
@@ -377,18 +425,38 @@
     catch(e){ console.error('Speichern fehlgeschlagen', e); }
   }
 
-  function saveRecent(){
-    try{ localStorage.setItem(STORAGE_PREFIX + 'recentExercises', JSON.stringify(recentExercises)); }
+  function saveTemplates(){
+    try{ localStorage.setItem(STORAGE_PREFIX + 'templates', JSON.stringify(templates)); }
     catch(e){ console.error('Speichern fehlgeschlagen', e); }
   }
 
-  function addRecentExercise(name){
-    const trimmed = name.trim();
-    if(!trimmed) return;
-    recentExercises = recentExercises.filter(x => x.toLowerCase() !== trimmed.toLowerCase());
-    recentExercises.unshift(trimmed);
-    if(recentExercises.length > MAX_RECENT) recentExercises = recentExercises.slice(0, MAX_RECENT);
-    saveRecent();
+  function saveActiveSession(){
+    try{
+      if(activeSession) localStorage.setItem(STORAGE_PREFIX + 'activeSession', JSON.stringify(activeSession));
+      else localStorage.removeItem(STORAGE_PREFIX + 'activeSession');
+    }catch(e){ console.error('Speichern fehlgeschlagen', e); }
+  }
+
+  function determineInitialView(){
+    if(activeSession && activeSession.date === todayStr() && templates.some(t => t.id === activeSession.templateId)){
+      currentView = 'workout';
+    }else{
+      activeSession = null;
+      saveActiveSession();
+      currentView = 'home';
+    }
+  }
+
+  function showView(view){
+    currentView = view;
+    viewHome.hidden = view !== 'home';
+    viewTemplates.hidden = view !== 'templates';
+    viewWorkout.hidden = view !== 'workout';
+  }
+
+  function switchView(view){
+    showView(view);
+    render();
   }
 
   function nextSetNumber(exercise){
@@ -399,30 +467,23 @@
     return count + 1;
   }
 
-  fExercise.addEventListener('input', () => {
-    fSet.value = nextSetNumber(fExercise.value);
-  });
-
-  function renderExerciseList(){
-    exerciseList.innerHTML = recentExercises.map(x => `<option value="${x.replace(/"/g,'&quot;')}">`).join('');
+  function todaysSetsFor(exercise){
+    const today = todayStr();
+    const trimmed = exercise.trim().toLowerCase();
+    return setsLog.filter(s => s.date === today && s.exercise.trim().toLowerCase() === trimmed)
+      .sort((a,b) => a.set - b.set);
   }
 
-  function renderChips(){
-    recentChips.innerHTML = recentExercises.length === 0
-      ? '<span class="chip-empty">Noch keine Übungen erfasst.</span>'
-      : recentExercises.slice(0, 12).map(x => `<button type="button" class="chip" data-name="${x.replace(/"/g,'&quot;')}">${x}</button>`).join('');
-  }
-
-  recentChips.addEventListener('click', (e) => {
-    const btn = e.target.closest('.chip');
-    if(!btn) return;
-    fExercise.value = btn.dataset.name;
-    fSet.value = nextSetNumber(fExercise.value);
-    fReps.focus();
-  });
-
-  function fmtNum(n){
-    return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+  function lastSessionSets(exercise){
+    const today = todayStr();
+    const trimmed = exercise.trim().toLowerCase();
+    const priorDates = [...new Set(
+      setsLog.filter(s => s.exercise.trim().toLowerCase() === trimmed && s.date !== today).map(s => s.date)
+    )];
+    if(priorDates.length === 0) return [];
+    const lastDate = priorDates.sort().pop();
+    return setsLog.filter(s => s.exercise.trim().toLowerCase() === trimmed && s.date === lastDate)
+      .sort((a,b) => a.set - b.set);
   }
 
   function renderKpis(){
@@ -442,46 +503,257 @@
     document.getElementById('syncPending').textContent = pendingAll;
   }
 
-  function renderTodayList(){
-    const today = todayStr();
-    const todaySets = setsLog.filter(s => s.date === today).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-    document.getElementById('todayCount').textContent = todaySets.length ? todaySets.length + ' Sätze' : '';
-    todayBody.innerHTML = todaySets.length === 0
-      ? '<tr class="empty-row"><td colspan="7">Noch keine Sätze heute — leg oben los.</td></tr>'
-      : todaySets.map(s => `
-        <tr>
-          <td><span class="sync-dot ${s.synced ? 'ok' : 'pending'}" title="${s.synced ? 'Gesendet' : 'Ausstehend'}"></span></td>
-          <td class="exercise-cell">${s.exercise}</td>
-          <td class="num">${s.set}</td>
-          <td class="num">${s.reps}</td>
-          <td class="num">${fmtNum(s.weight)}</td>
-          <td class="note-cell">${s.note || '—'}</td>
-          <td><button class="del" data-id="${s.id}" aria-label="Löschen">✕</button></td>
-        </tr>`).join('');
-  }
-
-  todayBody.addEventListener('click', (e) => {
-    if(e.target.classList.contains('del')){
-      setsLog = setsLog.filter(s => s.id !== e.target.dataset.id);
-      saveData();
-      render();
-    }
-  });
-
-  function render(){
-    dateLabel.textContent = new Date().toLocaleDateString('de-AT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
-    renderExerciseList();
-    renderChips();
-    renderKpis();
-    renderTodayList();
-    renderConnectionStatus();
-  }
-
   function renderConnectionStatus(){
     const online = navigator.onLine;
     statusBadge.classList.toggle('offline', !online);
     statusText.textContent = online ? 'Online' : 'Offline';
     document.getElementById('syncConn').textContent = online ? 'Online' : 'Offline';
+  }
+
+  // ---- Home ----
+  function renderHome(){
+    templateCards.innerHTML = templates.length === 0
+      ? '<p class="chip-empty">Noch keine Vorlagen angelegt.</p>'
+      : templates.map(t => `
+        <button type="button" class="template-card" data-id="${t.id}">
+          <div class="name">${escapeHtml(t.name)}</div>
+          <div class="count">${t.exercises.length} Übung${t.exercises.length === 1 ? '' : 'en'}</div>
+        </button>`).join('');
+  }
+
+  templateCards.addEventListener('click', (e) => {
+    const card = e.target.closest('.template-card');
+    if(!card) return;
+    activeSession = { date: todayStr(), templateId: card.dataset.id };
+    saveActiveSession();
+    switchView('workout');
+  });
+
+  document.getElementById('manageTemplatesBtn').addEventListener('click', () => switchView('templates'));
+  document.getElementById('backFromTemplatesBtn').addEventListener('click', () => switchView('home'));
+  document.getElementById('changeWorkoutBtn').addEventListener('click', () => {
+    activeSession = null;
+    saveActiveSession();
+    switchView('home');
+  });
+
+  // ---- Templates editor ----
+  function renderAllExercisesDatalist(){
+    const names = [...new Set(templates.flatMap(t => t.exercises))];
+    document.getElementById('allExercisesList').innerHTML = names.map(n => `<option value="${escapeHtml(n)}">`).join('');
+  }
+
+  function renderTemplatesEditor(){
+    templatesEditorList.innerHTML = templates.map(t => `
+      <div class="panel">
+        <div class="template-panel-header">
+          <input type="text" class="template-name-input" data-id="${t.id}" value="${escapeHtml(t.name)}">
+          <button type="button" class="link-btn danger" data-action="delete-template" data-id="${t.id}">Löschen</button>
+        </div>
+        ${t.exercises.length === 0 ? '<p class="chip-empty">Noch keine Übungen.</p>' : t.exercises.map((ex, i) => `
+          <div class="exercise-row">
+            <button type="button" class="reorder-btn" data-action="move-up" data-id="${t.id}" data-index="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">▲</button>
+            <button type="button" class="reorder-btn" data-action="move-down" data-id="${t.id}" data-index="${i}" ${i === t.exercises.length - 1 ? 'disabled' : ''} aria-label="Nach unten">▼</button>
+            <span class="name">${escapeHtml(ex)}</span>
+            <button type="button" class="del" data-action="remove-exercise" data-id="${t.id}" data-index="${i}" aria-label="Entfernen">✕</button>
+          </div>`).join('')}
+        <div class="add-exercise-row">
+          <input type="text" placeholder="Übung hinzufügen" list="allExercisesList" data-action="new-exercise-input" data-id="${t.id}">
+          <button type="button" class="add-btn" data-action="add-exercise" data-id="${t.id}">+</button>
+        </div>
+      </div>`).join('');
+    renderAllExercisesDatalist();
+  }
+
+  document.getElementById('addTemplateBtn').addEventListener('click', () => {
+    const input = document.getElementById('fNewTemplateName');
+    const name = input.value.trim();
+    if(!name) return;
+    templates.push({ id: genId(), name, exercises: [] });
+    saveTemplates();
+    input.value = '';
+    renderTemplatesEditor();
+  });
+
+  templatesEditorList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if(!btn) return;
+    const { action, id, index } = btn.dataset;
+    const t = templates.find(x => x.id === id);
+    if(!t) return;
+    if(action === 'delete-template'){
+      if(!confirm(`Vorlage "${t.name}" wirklich löschen?`)) return;
+      templates = templates.filter(x => x.id !== id);
+      if(activeSession && activeSession.templateId === id){
+        activeSession = null;
+        saveActiveSession();
+      }
+    }else if(action === 'move-up'){
+      const i = Number(index);
+      [t.exercises[i-1], t.exercises[i]] = [t.exercises[i], t.exercises[i-1]];
+    }else if(action === 'move-down'){
+      const i = Number(index);
+      [t.exercises[i+1], t.exercises[i]] = [t.exercises[i], t.exercises[i+1]];
+    }else if(action === 'remove-exercise'){
+      t.exercises.splice(Number(index), 1);
+    }else if(action === 'add-exercise'){
+      const input = templatesEditorList.querySelector(`input[data-action="new-exercise-input"][data-id="${id}"]`);
+      const val = input.value.trim();
+      if(val) t.exercises.push(val);
+      input.value = '';
+    }
+    saveTemplates();
+    renderTemplatesEditor();
+  });
+
+  templatesEditorList.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && e.target.dataset.action === 'new-exercise-input'){
+      e.preventDefault();
+      const id = e.target.dataset.id;
+      templatesEditorList.querySelector(`button[data-action="add-exercise"][data-id="${id}"]`).click();
+    }
+  });
+
+  templatesEditorList.addEventListener('change', (e) => {
+    if(e.target.classList.contains('template-name-input')){
+      const t = templates.find(x => x.id === e.target.dataset.id);
+      if(t){
+        t.name = e.target.value.trim() || t.name;
+        saveTemplates();
+        renderTemplatesEditor();
+      }
+    }
+  });
+
+  // ---- Workout ----
+  function renderExerciseCard(ex){
+    const setNum = nextSetNumber(ex);
+    const today = todaysSetsFor(ex);
+    const lastSession = lastSessionSets(ex);
+    const last = today[today.length - 1] || lastSession[lastSession.length - 1];
+    const prefillReps = last ? last.reps : '';
+    const prefillWeight = last ? last.weight : '';
+    const refHtml = lastSession.length === 0
+      ? '<span class="chip-empty">Noch keine Daten</span>'
+      : lastSession.map(s => `<span class="chip static">${fmtNum(s.weight)}kg×${s.reps}</span>`).join('');
+    const todayHtml = today.length === 0 ? '' : `<div class="today-mini">${today.map(s => `
+      <div class="today-set-row">
+        <span class="sync-dot ${s.synced ? 'ok' : 'pending'}"></span>
+        <span>Satz ${s.set}: ${s.reps} × ${fmtNum(s.weight)}kg</span>
+        ${s.note ? `<span class="note">${escapeHtml(s.note)}</span>` : ''}
+        <button type="button" class="del" data-action="delete-set" data-id="${s.id}" aria-label="Löschen">✕</button>
+      </div>`).join('')}</div>`;
+
+    return `
+      <div class="exercise-card" data-exercise="${escapeHtml(ex)}">
+        <div class="exercise-card-header">
+          <span class="name">${escapeHtml(ex)}</span>
+          <span class="set-badge">Satz ${setNum}</span>
+        </div>
+        <div class="ref-row">
+          <div class="ref-label">Letztes Mal</div>
+          <div class="ref-chips">${refHtml}</div>
+        </div>
+        ${todayHtml}
+        <div class="stepper-row">
+          <div class="field">
+            <label>Wiederholungen</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-field="reps" data-delta="-1">−</button>
+              <input type="number" class="reps-input" min="0" step="1" inputmode="numeric" value="${prefillReps}">
+              <button type="button" class="stepper-btn" data-field="reps" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Gewicht (kg)</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-field="weight" data-delta="-1.25">−</button>
+              <input type="number" class="weight-input" min="0" step="0.5" inputmode="decimal" value="${prefillWeight}">
+              <button type="button" class="stepper-btn" data-field="weight" data-delta="1.25">+</button>
+            </div>
+          </div>
+        </div>
+        <input type="text" class="note-input" placeholder="Notiz (optional)">
+        <button type="button" class="submit-btn save-set-btn">Satz speichern</button>
+      </div>`;
+  }
+
+  function renderWorkout(){
+    const template = templates.find(t => activeSession && t.id === activeSession.templateId);
+    if(!template){
+      switchView('home');
+      return;
+    }
+    workoutTitle.textContent = template.name;
+    exerciseCards.innerHTML = template.exercises.map(ex => renderExerciseCard(ex)).join('');
+  }
+
+  function saveSetFromCard(card){
+    const exercise = card.dataset.exercise;
+    const repsInput = card.querySelector('.reps-input');
+    const weightInput = card.querySelector('.weight-input');
+    const noteInput = card.querySelector('.note-input');
+    const reps = parseInt(repsInput.value, 10);
+    const weight = parseFloat(weightInput.value) || 0;
+    const note = noteInput.value.trim();
+    if(!reps || reps <= 0){
+      repsInput.style.borderColor = 'var(--pending)';
+      return;
+    }
+    repsInput.style.borderColor = '';
+    const template = templates.find(t => activeSession && t.id === activeSession.templateId);
+    const now = new Date();
+    const entry = {
+      id: genId(),
+      date: todayStr(),
+      time: timeStr(now),
+      createdAt: now.toISOString(),
+      template: template ? template.name : '',
+      exercise, set: nextSetNumber(exercise), reps, weight, note,
+      synced: false
+    };
+    setsLog.push(entry);
+    saveData();
+    render();
+    sendSet(entry).then(() => render());
+  }
+
+  exerciseCards.addEventListener('click', (e) => {
+    const stepperBtn = e.target.closest('.stepper-btn');
+    if(stepperBtn){
+      const card = stepperBtn.closest('.exercise-card');
+      const field = stepperBtn.dataset.field;
+      const delta = parseFloat(stepperBtn.dataset.delta);
+      const input = card.querySelector(field === 'reps' ? '.reps-input' : '.weight-input');
+      const current = parseFloat(input.value) || 0;
+      const next = Math.max(0, current + delta);
+      input.value = field === 'reps' ? Math.round(next) : Math.round(next * 100) / 100;
+      return;
+    }
+    const delBtn = e.target.closest('.del[data-action="delete-set"]');
+    if(delBtn){
+      setsLog = setsLog.filter(s => s.id !== delBtn.dataset.id);
+      saveData();
+      render();
+      return;
+    }
+    const saveBtn = e.target.closest('.save-set-btn');
+    if(saveBtn){
+      saveSetFromCard(saveBtn.closest('.exercise-card'));
+    }
+  });
+
+  function renderCurrentView(){
+    if(currentView === 'home') renderHome();
+    else if(currentView === 'templates') renderTemplatesEditor();
+    else if(currentView === 'workout') renderWorkout();
+  }
+
+  function render(){
+    dateLabel.textContent = new Date().toLocaleDateString('de-AT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+    renderKpis();
+    renderConnectionStatus();
+    renderCurrentView();
   }
 
   async function sendSet(entry){
@@ -496,6 +768,7 @@
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
+          template: entry.template,
           exercise: entry.exercise,
           set: entry.set,
           reps: entry.reps,
@@ -519,8 +792,7 @@
     const pending = setsLog.filter(s => !s.synced);
     for(const entry of pending){
       await sendSet(entry);
-      renderKpis();
-      renderTodayList();
+      render();
     }
     retryBtn.disabled = false;
     retryBtn.textContent = 'Jetzt senden';
@@ -532,43 +804,6 @@
   window.addEventListener('online', () => { renderConnectionStatus(); flushPending(); });
   window.addEventListener('offline', renderConnectionStatus);
 
-  setForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const exercise = fExercise.value.trim();
-    const reps = parseInt(fReps.value, 10);
-    const weight = parseFloat(fWeight.value) || 0;
-    const note = fNote.value.trim();
-    if(!exercise || !reps || reps <= 0){
-      fReps.style.borderColor = 'var(--pending)';
-      return;
-    }
-    fReps.style.borderColor = '';
-    const setNum = parseInt(fSet.value, 10) || nextSetNumber(exercise);
-    const now = new Date();
-    const entry = {
-      id: genId(),
-      date: todayStr(),
-      time: timeStr(now),
-      createdAt: now.toISOString(),
-      exercise, set: setNum, reps, weight, note,
-      synced: false
-    };
-    setsLog.push(entry);
-    addRecentExercise(exercise);
-    saveData();
-    render();
-
-    fReps.value = '';
-    fWeight.value = '';
-    fNote.value = '';
-    fSet.value = nextSetNumber(exercise);
-    fReps.focus();
-
-    await sendSet(entry);
-    renderKpis();
-    renderTodayList();
-  });
-
   if('serviceWorker' in navigator){
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(err => console.error('SW-Registrierung fehlgeschlagen', err));
@@ -576,6 +811,8 @@
   }
 
   loadData();
+  determineInitialView();
+  showView(currentView);
   render();
   flushPending();
 })();
