@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Trainingslog</title>
+<meta name="description" content="Persönliches Kraft-Journal — Sätze, Wiederholungen, Gewicht.">
+<meta name="theme-color" content="#1E2620">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trainingslog">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-512.png" sizes="512x512" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #1E2620;
+    --panel: #26302A;
+    --panel-line: #3A463D;
+    --gold: #C0904A;
+    --good: #4C8C74;
+    --good-soft: rgba(76,140,116,0.15);
+    --pending: #B25A3B;
+    --pending-soft: rgba(178,90,59,0.15);
+    --muted: #9AA79E;
+    --text-on-panel: #EDE7D8;
+    --radius: 2px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(192,144,74,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(76,140,116,0.06), transparent 40%);
+    color: var(--text-on-panel);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .wrap{ max-width: 1100px; margin: 0 auto; }
+
+  .masthead{
+    border-top: 3px solid var(--gold);
+    border-bottom: 1px solid var(--panel-line);
+    padding: 18px 4px 16px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .masthead h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 34px;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: var(--text-on-panel);
+  }
+  .masthead .sub{
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .status-badge{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    border: 1px solid var(--panel-line);
+    padding: 7px 12px;
+    border-radius: var(--radius);
+  }
+  .status-badge .dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex-shrink: 0; }
+  .status-badge.offline .dot{ background: var(--pending); }
+  .status-badge.offline{ border-color: var(--pending); color: var(--pending); }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* KPI row */
+  .kpi-row{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--panel-line);
+    border: 1px solid var(--panel-line);
+    margin-bottom: 28px;
+  }
+  .kpi{ background: var(--panel); padding: 18px 20px; }
+  .kpi .label{
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi .value{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi.pending .value{ color: var(--pending); }
+  .kpi.pending .value.zero{ color: var(--text-on-panel); }
+  @media (max-width: 560px){
+    .kpi-row{ grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .main-grid{
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+  }
+  @media (max-width: 860px){ .main-grid{ grid-template-columns: 1fr; } }
+
+  .panel{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel h2{
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--panel-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel h2 .count{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); font-weight: 400; }
+
+  .form-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .field{ display: flex; flex-direction: column; gap: 5px; }
+  .field.full{ grid-column: 1 / -1; }
+  .field label{ font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  input, textarea{
+    background: var(--bg);
+    border: 1px solid var(--panel-line);
+    color: var(--text-on-panel);
+    padding: 9px 10px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    border-radius: var(--radius);
+    width: 100%;
+  }
+  input::placeholder{ color: var(--muted); }
+
+  .submit-btn{
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--gold);
+    border: none;
+    color: #201a0f;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+  .submit-btn:hover{ filter: brightness(1.08); }
+  .submit-btn:active{ filter: brightness(0.95); }
+
+  /* Chips */
+  .chip-row{ display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    background: var(--bg);
+    border: 1px solid var(--panel-line);
+    color: var(--text-on-panel);
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  .chip:hover{ border-color: var(--gold); color: var(--gold); }
+  .chip-empty{ color: var(--muted); font-size: 13px; }
+
+  /* Ledger table */
+  .ledger{ width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
+  .ledger thead th{
+    text-align: left;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 0 8px 8px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .ledger td{ padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+  .ledger tr:last-child td{ border-bottom: none; }
+  .ledger .num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .ledger .exercise-cell{ font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; }
+  .ledger .note-cell{ color: var(--muted); font-family: 'IBM Plex Sans', sans-serif; }
+  .ledger .del{
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px;
+  }
+  .ledger .del:hover{ color: var(--pending); }
+  .empty-row td{ text-align: center; color: var(--muted); padding: 24px 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; }
+
+  .sync-dot{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .sync-dot.ok{ background: var(--good); }
+  .sync-dot.pending{ background: var(--pending); }
+
+  .sync-panel-row{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .sync-panel-row:last-of-type{ margin-bottom: 0; }
+  .sync-panel-row .k{ color: var(--muted); }
+  .sync-panel-row .v{ font-family: 'IBM Plex Mono', monospace; }
+  .retry-btn{
+    background: none;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: var(--radius);
+    width: 100%;
+    margin-top: 4px;
+  }
+  .retry-btn:hover{ background: var(--good-soft); }
+  .retry-btn:disabled{ opacity: 0.5; cursor: default; }
+
+  footer{ text-align: center; color: var(--muted); font-size: 11px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>Trainingslog</h1>
+      <div class="sub" id="dateLabel">Persönliches Kraft-Journal</div>
+    </div>
+    <div class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">Online</span></div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Sätze heute</div><div class="value" id="kpiSets">0</div></div>
+    <div class="kpi"><div class="label">Wiederholungen</div><div class="value" id="kpiReps">0</div></div>
+    <div class="kpi"><div class="label">Volumen (kg)</div><div class="value" id="kpiVolume">0</div></div>
+    <div class="kpi pending"><div class="label">Ausstehend</div><div class="value zero" id="kpiPending">0</div></div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="panel">
+        <h2>Neuer Satz</h2>
+        <form id="setForm" autocomplete="off">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="fExercise">Übung</label>
+              <input type="text" id="fExercise" list="exerciseList" placeholder="z.B. Kniebeuge" required>
+              <datalist id="exerciseList"></datalist>
+            </div>
+            <div class="field">
+              <label for="fSet">Satz-Nr.</label>
+              <input type="number" id="fSet" min="1" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="fReps">Wiederholungen</label>
+              <input type="number" id="fReps" min="1" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="fWeight">Gewicht (kg)</label>
+              <input type="number" id="fWeight" min="0" step="0.5" inputmode="decimal" placeholder="0.0">
+            </div>
+            <div class="field">
+              <label for="fNote">Notiz (optional)</label>
+              <input type="text" id="fNote" placeholder="z.B. sauber, RIR 2">
+            </div>
+          </div>
+          <button type="submit" class="submit-btn">Satz speichern</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Heutige Sätze <span class="count" id="todayCount"></span></h2>
+        <table class="ledger">
+          <thead>
+            <tr><th></th><th>Übung</th><th>Satz</th><th style="text-align:right;">Wdh.</th><th style="text-align:right;">kg</th><th>Notiz</th><th></th></tr>
+          </thead>
+          <tbody id="todayBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Zuletzt genutzt</h2>
+        <div class="chip-row" id="recentChips"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Synchronisierung</h2>
+        <div class="sync-panel-row"><span class="k">Verbindung</span><span class="v" id="syncConn">—</span></div>
+        <div class="sync-panel-row"><span class="k">Offen zum Senden</span><span class="v" id="syncPending">0</span></div>
+        <button type="button" class="retry-btn" id="retryBtn">Jetzt senden</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Sätze werden lokal auf diesem Gerät gespeichert und im Hintergrund an dein Google Sheet gesendet.</footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const ENDPOINT = window.APPS_SCRIPT_ENDPOINT || '';
+  if(!ENDPOINT) console.error('APPS_SCRIPT_ENDPOINT ist nicht gesetzt — config.js fehlt oder ist leer.');
+  const STORAGE_PREFIX = 'trainingslog.';
+  const MAX_RECENT = 20;
+
+  let setsLog = [];
+  let recentExercises = [];
+  let flushing = false;
+
+  const fExercise = document.getElementById('fExercise');
+  const fSet = document.getElementById('fSet');
+  const fReps = document.getElementById('fReps');
+  const fWeight = document.getElementById('fWeight');
+  const fNote = document.getElementById('fNote');
+  const setForm = document.getElementById('setForm');
+  const exerciseList = document.getElementById('exerciseList');
+  const todayBody = document.getElementById('todayBody');
+  const recentChips = document.getElementById('recentChips');
+  const statusBadge = document.getElementById('statusBadge');
+  const statusText = document.getElementById('statusText');
+  const dateLabel = document.getElementById('dateLabel');
+
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function todayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  }
+  function timeStr(d){ return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+  function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_PREFIX + 'setsLog');
+      setsLog = raw ? JSON.parse(raw) : [];
+    }catch(e){ setsLog = []; }
+    try{
+      const raw = localStorage.getItem(STORAGE_PREFIX + 'recentExercises');
+      recentExercises = raw ? JSON.parse(raw) : [];
+    }catch(e){ recentExercises = []; }
+  }
+
+  function saveData(){
+    try{ localStorage.setItem(STORAGE_PREFIX + 'setsLog', JSON.stringify(setsLog)); }
+    catch(e){ console.error('Speichern fehlgeschlagen', e); }
+  }
+
+  function saveRecent(){
+    try{ localStorage.setItem(STORAGE_PREFIX + 'recentExercises', JSON.stringify(recentExercises)); }
+    catch(e){ console.error('Speichern fehlgeschlagen', e); }
+  }
+
+  function addRecentExercise(name){
+    const trimmed = name.trim();
+    if(!trimmed) return;
+    recentExercises = recentExercises.filter(x => x.toLowerCase() !== trimmed.toLowerCase());
+    recentExercises.unshift(trimmed);
+    if(recentExercises.length > MAX_RECENT) recentExercises = recentExercises.slice(0, MAX_RECENT);
+    saveRecent();
+  }
+
+  function nextSetNumber(exercise){
+    const today = todayStr();
+    const trimmed = exercise.trim().toLowerCase();
+    if(!trimmed) return 1;
+    const count = setsLog.filter(s => s.date === today && s.exercise.trim().toLowerCase() === trimmed).length;
+    return count + 1;
+  }
+
+  fExercise.addEventListener('input', () => {
+    fSet.value = nextSetNumber(fExercise.value);
+  });
+
+  function renderExerciseList(){
+    exerciseList.innerHTML = recentExercises.map(x => `<option value="${x.replace(/"/g,'&quot;')}">`).join('');
+  }
+
+  function renderChips(){
+    recentChips.innerHTML = recentExercises.length === 0
+      ? '<span class="chip-empty">Noch keine Übungen erfasst.</span>'
+      : recentExercises.slice(0, 12).map(x => `<button type="button" class="chip" data-name="${x.replace(/"/g,'&quot;')}">${x}</button>`).join('');
+  }
+
+  recentChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if(!btn) return;
+    fExercise.value = btn.dataset.name;
+    fSet.value = nextSetNumber(fExercise.value);
+    fReps.focus();
+  });
+
+  function fmtNum(n){
+    return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function renderKpis(){
+    const today = todayStr();
+    const todaySets = setsLog.filter(s => s.date === today);
+    const totalReps = todaySets.reduce((s,t) => s + t.reps, 0);
+    const volume = todaySets.reduce((s,t) => s + t.reps * t.weight, 0);
+    const pendingAll = setsLog.filter(s => !s.synced).length;
+
+    document.getElementById('kpiSets').textContent = todaySets.length;
+    document.getElementById('kpiReps').textContent = totalReps;
+    document.getElementById('kpiVolume').textContent = fmtNum(volume);
+    const kpiPending = document.getElementById('kpiPending');
+    kpiPending.textContent = pendingAll;
+    kpiPending.className = 'value' + (pendingAll === 0 ? ' zero' : '');
+
+    document.getElementById('syncPending').textContent = pendingAll;
+  }
+
+  function renderTodayList(){
+    const today = todayStr();
+    const todaySets = setsLog.filter(s => s.date === today).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+    document.getElementById('todayCount').textContent = todaySets.length ? todaySets.length + ' Sätze' : '';
+    todayBody.innerHTML = todaySets.length === 0
+      ? '<tr class="empty-row"><td colspan="7">Noch keine Sätze heute — leg oben los.</td></tr>'
+      : todaySets.map(s => `
+        <tr>
+          <td><span class="sync-dot ${s.synced ? 'ok' : 'pending'}" title="${s.synced ? 'Gesendet' : 'Ausstehend'}"></span></td>
+          <td class="exercise-cell">${s.exercise}</td>
+          <td class="num">${s.set}</td>
+          <td class="num">${s.reps}</td>
+          <td class="num">${fmtNum(s.weight)}</td>
+          <td class="note-cell">${s.note || '—'}</td>
+          <td><button class="del" data-id="${s.id}" aria-label="Löschen">✕</button></td>
+        </tr>`).join('');
+  }
+
+  todayBody.addEventListener('click', (e) => {
+    if(e.target.classList.contains('del')){
+      setsLog = setsLog.filter(s => s.id !== e.target.dataset.id);
+      saveData();
+      render();
+    }
+  });
+
+  function render(){
+    dateLabel.textContent = new Date().toLocaleDateString('de-AT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+    renderExerciseList();
+    renderChips();
+    renderKpis();
+    renderTodayList();
+    renderConnectionStatus();
+  }
+
+  function renderConnectionStatus(){
+    const online = navigator.onLine;
+    statusBadge.classList.toggle('offline', !online);
+    statusText.textContent = online ? 'Online' : 'Offline';
+    document.getElementById('syncConn').textContent = online ? 'Online' : 'Offline';
+  }
+
+  async function sendSet(entry){
+    if(!ENDPOINT){
+      entry.synced = false;
+      saveData();
+      return;
+    }
+    try{
+      await fetch(ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          exercise: entry.exercise,
+          set: entry.set,
+          reps: entry.reps,
+          weight: entry.weight,
+          note: entry.note
+        })
+      });
+      entry.synced = true;
+    }catch(err){
+      entry.synced = false;
+    }
+    saveData();
+  }
+
+  async function flushPending(){
+    if(flushing) return;
+    flushing = true;
+    const retryBtn = document.getElementById('retryBtn');
+    retryBtn.disabled = true;
+    retryBtn.textContent = 'Sende…';
+    const pending = setsLog.filter(s => !s.synced);
+    for(const entry of pending){
+      await sendSet(entry);
+      renderKpis();
+      renderTodayList();
+    }
+    retryBtn.disabled = false;
+    retryBtn.textContent = 'Jetzt senden';
+    flushing = false;
+  }
+
+  document.getElementById('retryBtn').addEventListener('click', flushPending);
+
+  window.addEventListener('online', () => { renderConnectionStatus(); flushPending(); });
+  window.addEventListener('offline', renderConnectionStatus);
+
+  setForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const exercise = fExercise.value.trim();
+    const reps = parseInt(fReps.value, 10);
+    const weight = parseFloat(fWeight.value) || 0;
+    const note = fNote.value.trim();
+    if(!exercise || !reps || reps <= 0){
+      fReps.style.borderColor = 'var(--pending)';
+      return;
+    }
+    fReps.style.borderColor = '';
+    const setNum = parseInt(fSet.value, 10) || nextSetNumber(exercise);
+    const now = new Date();
+    const entry = {
+      id: genId(),
+      date: todayStr(),
+      time: timeStr(now),
+      createdAt: now.toISOString(),
+      exercise, set: setNum, reps, weight, note,
+      synced: false
+    };
+    setsLog.push(entry);
+    addRecentExercise(exercise);
+    saveData();
+    render();
+
+    fReps.value = '';
+    fWeight.value = '';
+    fNote.value = '';
+    fSet.value = nextSetNumber(exercise);
+    fReps.focus();
+
+    await sendSet(entry);
+    renderKpis();
+    renderTodayList();
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.error('SW-Registrierung fehlgeschlagen', err));
+    });
+  }
+
+  loadData();
+  render();
+  flushPending();
+})();
+</script>
+</body>
+</html>
